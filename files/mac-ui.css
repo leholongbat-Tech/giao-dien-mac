@@ -1,0 +1,17 @@
+/* Thanh tren XFCE kieu macOS sang (giao-dien-mac) */
+.xfce4-panel.background { background-color: rgba(255, 255, 255, 0.55); color: #1d1d1f; border: none; box-shadow: none; }
+.xfce4-panel.background button,
+.xfce4-panel.background label { color: #1d1d1f; text-shadow: none; }
+.xfce4-panel.background button { border-radius: 6px; padding: 0 8px; }
+.xfce4-panel.background button:hover { background-color: rgba(0, 0, 0, 0.08); }
+.xfce4-panel.background button:checked { background-color: rgba(0, 0, 0, 0.13); }
+/* Menu ung dung bo goc */
+#whiskermenu-window { border-radius: 14px; }
+/* Thong so CPU/RAM/GPU/mang tren thanh tren: so nam sat bieu tuong, cac nhom cach nhau */
+#genmon-20 button, #genmon-21 button, #genmon-22 button, #genmon-23 button { padding: 0 2px; min-width: 0; }
+#genmon-20, #genmon-21, #genmon-22, #genmon-23 { margin-right: 10px; }
+/* Menu ung dung tren thanh tren: ten ung dung da co san (chu dam) nen an muc ten trung lap */
+#appmenu-26 menubar { background: none; border: none; box-shadow: none; padding: 0; }
+#appmenu-26 menubar > menuitem { color: #1d1d1f; padding: 0 8px; border-radius: 6px; }
+#appmenu-26 menubar > menuitem:hover { background-color: rgba(0, 0, 0, 0.10); color: #1d1d1f; }
+#appmenu-26 menubar > menuitem:first-child { font-size: 0; padding: 0; margin: 0; min-width: 0; }

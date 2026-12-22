@@ -1,0 +1,75 @@
+# Giao diện Mac cho Ubuntu
+
+Biến một máy Ubuntu thành giao diện kiểu macOS (bản sáng) bằng một lệnh, kèm phím tắt kiểu Windows.
+
+![Màn hình chính](docs/man-hinh.jpg)
+
+## Cài
+
+```bash
+git clone https://github.com/leholongbat-Tech/giao-dien-mac.git
+```
+
+```bash
+cd giao-dien-mac && ./install.sh
+```
+
+Đừng chạy bằng `sudo`; script tự hỏi mật khẩu khi cần. Cài xong hãy **khởi động lại máy**. Nếu vào máy mà chưa thấy giao diện Mac, chọn phiên **Xfce Session** ở màn hình đăng nhập.
+
+Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần chạy lại sẽ đặt lại thanh trên, dock và phím tắt theo repo này.
+
+| Tùy chọn | Tác dụng |
+|---|---|
+| `--khong-phim-tat` | Giữ nguyên phím tắt hiện tại |
+| `--khong-hinh-nen` | Không tải bộ hình nền 4K |
+| `--khong-goi` | Không cài gói hệ thống, không cần sudo |
+| `--khong-doi-phien` | Không đặt XFCE làm giao diện mặc định |
+
+## Có gì
+
+- **Thanh trên:** menu quả táo, tên và menu của ứng dụng đang dùng, thông số CPU, RAM, GPU (card NVIDIA), mạng, tìm kiếm, đồng hồ.
+- **Dock** tự về đúng chỗ khi đổi độ phân giải và tự mở lại nếu bị sập. Dock chỉ ghim những ứng dụng có trên máy (trình duyệt, VS Code, Claude…).
+- **Launchpad**, cửa sổ có nút đỏ vàng xanh, icon, con trỏ, font Inter.
+- **11 hình nền 4K** tự đổi mỗi 5 phút.
+- **Mission Center:** giám sát máy, giống Task Manager.
+
+![Launchpad](docs/launchpad.jpg)
+
+## Phím tắt
+
+| Phím | Tác dụng |
+|---|---|
+| `Win` | Menu tìm kiếm |
+| `Win+S` / `Win+R` / `Win+E` / `Win+I` | Tìm ứng dụng / chạy lệnh / thư mục / cài đặt |
+| `Win+1` … `Win+9` | Ứng dụng thứ 1–9 trên dock |
+| `Win+mũi tên` | Xếp nửa trái, nửa phải, phóng to, thu nhỏ |
+| `Win+D` / `Win+M` / `Win+Tab` | Hiện desktop / thu nhỏ tất cả / danh sách cửa sổ |
+| `Win+Ctrl+←` `→` | Chuyển desktop ảo |
+| `Win+V` / `Win+.` | Lịch sử clipboard / ký tự, emoji |
+| `Win+Shift+S` | Chụp theo vùng vào clipboard |
+| `Ctrl+Shift+Esc` | Mission Center |
+
+## Khi có sự cố
+
+- **Mất dock hoặc thanh trên:** `Win+S`, gõ `dock`, chọn **Hiện lại dock**.
+- **Màn hình giật** (máy yếu hoặc Remote Desktop), tắt hiệu ứng trong suốt:
+
+  ```bash
+  xfconf-query -c xfwm4 -p /general/use_compositing -s false
+  ```
+
+- **Gỡ, trả lại cấu hình cũ:**
+
+  ```bash
+  ./go-cai-dat.sh
+  ```
+
+  Cấu hình trước khi cài được lưu ở `~/.local/state/giao-dien-mac/goc`.
+
+## Yêu cầu
+
+Làm và thử trên Ubuntu 26.04 với XFCE 4.20. Bản Ubuntu/Debian khác có thể chạy được nhưng chưa thử. Không dùng cho Windows.
+
+## Nguồn
+
+Tải từ GitHub lúc cài, theo phiên bản cố định, đều của [vinceliuice](https://github.com/vinceliuice): WhiteSur-gtk-theme và WhiteSur-wallpapers (MIT), WhiteSur-icon-theme và WhiteSur-cursors (GPL-3.0). `files/plank/dock.theme` sửa từ WhiteSur-gtk-theme (MIT, © vinceliuice). Không liên kết với Apple.
