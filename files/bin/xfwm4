@@ -1,0 +1,12 @@
+#!/bin/bash
+# Đứng trước /usr/bin/xfwm4 trong PATH: khi picom đang lo hiệu ứng thì mở xfwm4 với --compositor=off.
+# Chỉ tắt công tắc /general/use_compositing thì chưa đủ: một phần hiệu ứng của xfwm4 vẫn chạy và ghi hàng trăm
+# dòng "g_hash_table_lookup: assertion 'hash_table != NULL' failed" mỗi phút vào log.
+# Xóa tệp này thì máy dùng lại xfwm4 gốc.
+MH="${DISPLAY%.[0-9]}"   # ":0" và ":0.0" là cùng một màn hình
+HONG="${XDG_RUNTIME_DIR:-/tmp}/mac-ui-picom-hong${MH//[^0-9]/-}"   # có tệp này: picom đã sập trong phiên hiện tại
+if [ -e "${XDG_STATE_HOME:-$HOME/.local/state}/giao-dien-mac/picom-bat" ] && [ ! -e "$HONG" ] \
+   && [ -e "$HOME/.config/picom/giao-dien-mac.conf" ] && command -v picom >/dev/null; then
+  set -- --compositor=off "$@"
+fi
+exec -a xfwm4 /usr/bin/xfwm4 "$@"   # giữ tên "xfwm4" để phiên XFCE mở lại cũng đi qua tệp này

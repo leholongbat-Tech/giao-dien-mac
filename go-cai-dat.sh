@@ -30,7 +30,7 @@ if [ -s "$STATE/goc/plank.txt" ]; then
 fi
 # Script và mục menu: cất vào cùng chỗ thay vì xóa hẳn
 mkdir -p "$cat_giu/bin" "$cat_giu/applications"
-for f in chi-so.py launchpad.py phim-win-menu.py phim-windows.py plank-tu-chinh.py ten-ung-dung.py ve-may-nay.py hien-lai-dock.sh mac-ui-khoi-dong.sh mac-ui-hieu-ung.sh; do
+for f in chi-so.py launchpad.py phim-win-menu.py phim-windows.py plank-tu-chinh.py ten-ung-dung.py ve-may-nay.py hien-lai-dock.sh mac-ui-khoi-dong.sh mac-ui-hieu-ung.sh xfwm4; do
   if [ -e "$BIN/$f" ]; then mv "$BIN/$f" "$cat_giu/bin/"; fi
 done
 if [ -e "$CONF/picom/giao-dien-mac.conf" ]; then mv "$CONF/picom/giao-dien-mac.conf" "$cat_giu/"; fi

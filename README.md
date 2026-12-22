@@ -74,6 +74,8 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
   xfconf-query -c xfwm4 -p /general/use_compositing -s false
   ```
 
+- **Có tệp `~/.local/bin/xfwm4`:** tệp này mở trình quản lý cửa sổ với `--compositor=off` khi picom đang chạy, nếu không `xfwm4` ghi cảnh báo liên tục vào log. Xóa đi vẫn vào máy bình thường, chỉ là cảnh báo có lại.
+
 - **Gỡ, trả lại cấu hình cũ:**
 
   ```bash
