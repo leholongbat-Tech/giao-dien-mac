@@ -31,6 +31,10 @@ mkdir -p "$cat_giu/bin" "$cat_giu/applications"
 for f in chi-so.py launchpad.py phim-win-menu.py phim-windows.py plank-tu-chinh.py ten-ung-dung.py ve-may-nay.py hien-lai-dock.sh mac-ui-khoi-dong.sh; do
   if [ -e "$BIN/$f" ]; then mv "$BIN/$f" "$cat_giu/bin/"; fi
 done
+mkdir -p "$cat_giu/themes"
+for f in Mac-Thanh-Toi Mac-Thanh-Sang; do
+  if [ -e "$HOME/.themes/$f" ]; then mv "$HOME/.themes/$f" "$cat_giu/themes/"; fi
+done
 for f in launchpad hien-lai-dock; do
   if [ -e "$DATA/applications/$f.desktop" ]; then mv "$DATA/applications/$f.desktop" "$cat_giu/applications/"; fi
 done

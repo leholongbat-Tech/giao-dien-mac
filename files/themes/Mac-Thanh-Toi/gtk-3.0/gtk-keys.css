@@ -1,0 +1,21 @@
+/* giao-dien-mac: màu thanh trên khi hình nền TỐI (chữ sáng).
+   GTK nạp tệp này theo cài đặt Gtk/KeyThemeName; ten-ung-dung.py đổi qua lại với Mac-Thanh-Sang.
+   Chỉ tô thanh trên nên menu thả xuống và các ứng dụng khác vẫn giữ nền sáng. */
+.xfce4-panel.background { background-color: rgba(0, 0, 0, 0.10); color: #f5f5f5; }
+.xfce4-panel.background button,
+.xfce4-panel.background label { color: #f5f5f5; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+.xfce4-panel.background button { background-color: transparent; }
+.xfce4-panel.background button:hover { background-color: rgba(255, 255, 255, 0.14); }
+.xfce4-panel.background button:checked { background-color: rgba(255, 255, 255, 0.22); }
+/* Icon khay của ứng dụng thường màu đen cố định: thêm viền sáng để vẫn thấy */
+.xfce4-panel.background #systray-6 image { -gtk-icon-shadow: 0 0 1px #f5f5f5, 0 0 3px #f5f5f5; }
+#appmenu-26 menubar > menuitem { color: #f5f5f5; }
+#appmenu-26 menubar > menuitem:hover { background-color: rgba(255, 255, 255, 0.16); color: #f5f5f5; }
+/* Menu thả xuống và chú thích mở từ thanh trên được GTK coi là "con" của thanh:
+   trả màu chữ về cho theme, để chúng vẫn là nền sáng chữ tối như mọi menu khác. */
+.xfce4-panel.background menu label,
+.xfce4-panel.background tooltip label,
+.xfce4-panel.background popover label,
+.xfce4-panel.background calendar { color: inherit; text-shadow: none; }
+.xfce4-panel.background menu, .xfce4-panel.background popover { color: #242424; }
+.xfce4-panel.background menu button, .xfce4-panel.background popover button { color: inherit; text-shadow: none; }

@@ -11,6 +11,12 @@ cau_hinh_giao_dien(){
   q xsettings /Gtk/FontName string "Inter 10"
   q xsettings /Gtk/DecorationLayout string "close,minimize,maximize:"
   q xsettings /Gtk/DialogsUseHeader bool true
+  # Màu thanh trên; ten-ung-dung.py tự đổi sang Mac-Thanh-Toi khi hình nền tối
+  # (không đụng tới nếu bạn đang dùng bộ phím GTK riêng, ví dụ Emacs)
+  case "$(xfconf-query -c xsettings -p /Gtk/KeyThemeName 2>/dev/null || true)" in
+    ""|Default|Mac-Thanh-*) q xsettings /Gtk/KeyThemeName string Mac-Thanh-Sang;;
+    *) canh_bao "đang dùng bộ phím GTK riêng: chữ trên thanh trên sẽ không tự đổi màu theo hình nền.";;
+  esac
   q xfwm4 /general/theme string WhiteSur-Light
   q xfwm4 /general/button_layout string "CHM|"
   q xfwm4 /general/title_alignment string center
@@ -41,7 +47,7 @@ cau_hinh_thanh_tren(){
   fi
   xfconf-query -c $P -p / -rR 2>/dev/null || true
   q $P /configver int 2
-  q $P /panels/dark-mode bool false
+  q $P /panels/dark-mode bool false   # luôn tắt: chế độ tối của thanh làm cả menu thả xuống thành nền tối
   q $P /panels/panel-1/position string "p=6;x=0;y=0"
   q $P /panels/panel-1/position-locked bool true
   q $P /panels/panel-1/length uint 100
@@ -60,6 +66,7 @@ cau_hinh_thanh_tren(){
   if [ -n "$(find /usr/lib -name libappmenu-xfce.so -print -quit 2>/dev/null)" ]; then
     q $P /plugins/plugin-26 string appmenu
     q $P /plugins/plugin-26/compact-mode bool false
+    q $P /plugins/plugin-26/bold-application-name bool true
     q $P /plugins/plugin-26/expand bool false
     ids+=(26)
   fi

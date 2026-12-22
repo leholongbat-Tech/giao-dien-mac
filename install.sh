@@ -115,6 +115,8 @@ buoc "Chép script, icon, dock, menu"
 for f in files/bin/*; do install -m 755 "$f" "$BIN/"; done
 cp files/icons/*.svg "$DATA/icons/hicolor/scalable/apps/"
 cp files/plank/dock.theme "$DATA/plank/themes/MacOS-Glass/"
+# Hai bộ màu của thanh trên (chữ sáng / chữ tối), GTK tìm trong ~/.themes
+cp -r files/themes/. "$HOME/.themes/"
 # Quả táo màu trắng cho lúc thanh trên nằm trên nền tối: tô lại từ icon của theme
 tao="$DATA/icons/WhiteSur-light/status/24/start-here-symbolic.svg"
 if [ -e "$tao" ]; then
