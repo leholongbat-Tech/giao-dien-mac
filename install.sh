@@ -10,12 +10,13 @@ Dùng: ./install.sh [tùy chọn]
   --khong-hinh-nen   Không tải bộ hình nền 4K
   --khong-doi-phien  Không đặt XFCE làm giao diện mặc định khi đăng nhập
   --dat-lai-dock     Xếp lại dock như mặc định (bình thường, cài lại sẽ giữ các ứng dụng bạn đã ghim)
+  --khong-bo-goc     Không dùng picom để bo tròn bốn góc cửa sổ (giữ hiệu ứng của xfwm4)
   -h, --help         Hiện hướng dẫn này
 U
 }
-GOI=1 PHIM=1 NEN=1 PHIEN=1 DAT_LAI_DOCK=0
+GOI=1 PHIM=1 NEN=1 PHIEN=1 DAT_LAI_DOCK=0 BO_GOC=1
 for a in "$@"; do case "$a" in
-  --khong-goi) GOI=0;; --khong-phim-tat) PHIM=0;; --khong-hinh-nen) NEN=0;; --khong-doi-phien) PHIEN=0;; --dat-lai-dock) DAT_LAI_DOCK=1;;
+  --khong-goi) GOI=0;; --khong-phim-tat) PHIM=0;; --khong-hinh-nen) NEN=0;; --khong-doi-phien) PHIEN=0;; --dat-lai-dock) DAT_LAI_DOCK=1;; --khong-bo-goc) BO_GOC=0;;
   -h|--help) usage; exit 0;;
   *) echo "Không hiểu tùy chọn: $a" >&2; usage >&2; exit 2;;
 esac; done
@@ -52,7 +53,7 @@ if [ $GOI = 1 ]; then
   can=(xfce4 xfce4-terminal xfce4-appfinder xfce4-whiskermenu-plugin xfce4-genmon-plugin xfce4-screenshooter xfce4-notifyd
        thunar exo-utils plank python3-gi python3-pil gir1.2-gtk-3.0 gir1.2-wnck-3.0 libglib2.0-bin
        x11-utils x11-xserver-utils libxi6 procps git curl xz-utils)
-  them=(fonts-inter xfce4-appmenu-plugin appmenu-gtk3-module appmenu-registrar mousepad gnome-characters xfce4-clipman-plugin xfce4-taskmanager)
+  them=(picom fonts-inter xfce4-appmenu-plugin appmenu-gtk3-module appmenu-registrar mousepad gnome-characters xfce4-clipman-plugin xfce4-taskmanager)
   co=(); for p in "${them[@]}"; do
     if apt-cache show "$p" >/dev/null 2>&1; then co+=("$p"); else canh_bao "kho phần mềm không có $p, bỏ qua."; fi
   done
@@ -117,6 +118,19 @@ cp files/icons/*.svg "$DATA/icons/hicolor/scalable/apps/"
 cp files/plank/dock.theme "$DATA/plank/themes/MacOS-Glass/"
 # Hai bộ màu của thanh trên (chữ sáng / chữ tối), GTK tìm trong ~/.themes
 cp -r files/themes/. "$HOME/.themes/"
+# picom: bo tròn bốn góc cửa sổ. Gói picom tự chạy lúc đăng nhập với cấu hình mặc định, nên tắt mục đó đi
+# (mac-ui-hieu-ung.sh mới là nơi bật picom, với cấu hình của bộ này).
+mkdir -p "$CONF/picom"; cp files/picom/picom.conf "$CONF/picom/giao-dien-mac.conf"
+if [ ! -e "$CONF/autostart/picom.desktop" ]; then
+  printf '[Desktop Entry]\nType=Application\nName=picom\nHidden=true\nX-Giao-Dien-Mac=true\n' > "$CONF/autostart/picom.desktop"
+fi
+# Lần cài đầu thì bật; các lần sau giữ lựa chọn của người dùng (mac-ui-hieu-ung.sh tat / bat)
+if [ ! -e "$STATE/picom-da-hoi" ]; then
+  if [ $BO_GOC = 1 ]; then touch "$STATE/picom-bat"; fi
+  touch "$STATE/picom-da-hoi"
+elif [ $BO_GOC = 0 ]; then
+  rm -f "${STATE:?}/picom-bat"
+fi
 # Quả táo màu trắng cho lúc thanh trên nằm trên nền tối: tô lại từ icon của theme
 tao="$DATA/icons/WhiteSur-light/status/24/start-here-symbolic.svg"
 if [ -e "$tao" ]; then
@@ -172,6 +186,8 @@ if [ "${XDG_CURRENT_DESKTOP:-}" = XFCE ] && [ -n "${DISPLAY:-}" ]; then
   buoc "Nạp lại thanh trên và dock"
   xfce4-panel -r >/dev/null 2>&1 || true
   "$BIN/hien-lai-dock.sh"
+  if [ -e "$STATE/picom-bat" ]; then "$BIN/mac-ui-hieu-ung.sh" bat
+  elif pgrep -u "$USER" -f "^picom --config $CONF/picom/giao-dien-mac.conf$" >/dev/null; then "$BIN/mac-ui-hieu-ung.sh" tat; fi
 elif [ $PHIEN = 1 ] && [ -e /usr/share/xsessions/xfce.desktop ]; then
   buoc "Đặt XFCE làm giao diện mặc định khi đăng nhập"
   U="/org/freedesktop/Accounts/User$(id -u)" IF=org.freedesktop.Accounts.User

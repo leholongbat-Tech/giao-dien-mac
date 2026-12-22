@@ -25,12 +25,13 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 | `--khong-goi` | Không cài gói hệ thống, không cần sudo |
 | `--khong-doi-phien` | Không đặt XFCE làm giao diện mặc định |
 | `--dat-lai-dock` | Xếp lại dock như mặc định |
+| `--khong-bo-goc` | Không dùng picom để bo tròn bốn góc cửa sổ |
 
 ## Có gì
 
 - **Thanh trên** trong suốt, chữ tự đổi trắng/đen theo hình nền như macOS 26: menu quả táo, tên và menu của ứng dụng đang dùng, thông số CPU, RAM, GPU (card NVIDIA), mạng, tìm kiếm, đồng hồ. Menu thả xuống luôn nền sáng, không gạch chân chữ cái.
 - **Dock** tự về đúng chỗ khi đổi độ phân giải và tự mở lại nếu bị sập. Dock chỉ ghim những ứng dụng có trên máy (trình duyệt, VS Code, Claude…).
-- **Launchpad**, cửa sổ có nút đỏ vàng xanh, icon, con trỏ, font Inter.
+- **Launchpad**, cửa sổ có nút đỏ vàng xanh và bo tròn cả bốn góc (nhờ picom), icon, con trỏ, font Inter.
 - **11 hình nền 4K** tự đổi mỗi 5 phút.
 - **Mission Center:** giám sát máy, giống Task Manager.
 
@@ -55,12 +56,19 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 - **Chrome:** muốn có nút đỏ vàng xanh, mở **Settings → Appearance → Theme** rồi chọn **Use GTK**. Việc này thay màu giao diện Chrome bạn đang chọn bằng màu của hệ thống.
 - **VS Code:** vẫn dùng nút riêng. Đừng đặt `"window.titleBarStyle": "native"`: khi thử, menu trên thanh trên bị kẹt ở menu của VS Code dù đã chuyển sang ứng dụng khác.
 - **Claude:** tự vẽ khung cửa sổ, không đổi được nút.
-- **Góc dưới cửa sổ không bo tròn, dock không làm mờ nền phía sau:** trình quản lý cửa sổ của XFCE không làm được hai việc này.
+- **Dock không làm mờ nền phía sau:** picom làm mờ cả dải ngang màn hình chứ không riêng phần dock, nên không bật.
+- **Chrome và Claude** tự vẽ khung nên góc dưới của chúng vẫn vuông.
 
 ## Khi có sự cố
 
 - **Mất dock hoặc thanh trên:** `Win+S`, gõ `dock`, chọn **Hiện lại dock**.
-- **Màn hình giật** (máy yếu hoặc Remote Desktop), tắt hiệu ứng trong suốt:
+- **Màn hình giật hoặc hình vẽ lỗi** (máy yếu hoặc Remote Desktop), bỏ picom và quay về hiệu ứng của XFCE:
+
+  ```bash
+  ~/.local/bin/mac-ui-hieu-ung.sh tat
+  ```
+
+  Muốn bật lại thì thay `tat` bằng `bat`. Nếu vẫn giật, tắt hẳn hiệu ứng trong suốt:
 
   ```bash
   xfconf-query -c xfwm4 -p /general/use_compositing -s false

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Chạy mỗi lần đăng nhập XFCE: đặt hình nền tự đổi cho mọi màn hình và bật menu trên thanh trên.
+# Chạy mỗi lần đăng nhập XFCE: đặt hình nền tự đổi cho mọi màn hình, bật menu trên thanh trên và bo góc cửa sổ.
 D="$HOME/.local/share/backgrounds/macOS"
 first=$(find "$D" -maxdepth 1 -name '*.jpg' 2>/dev/null | sort | head -1)
 if [ -n "$first" ]; then
@@ -19,4 +19,6 @@ fi
 if [ -e /usr/share/glib-2.0/schemas/org.appmenu.gtk-module.gschema.xml ] && command -v xfce4-appmenu-plugin-enable >/dev/null; then
   [ "$(xfconf-query -c xsettings -p /Gtk/ShellShowsMenubar 2>/dev/null)" = true ] || xfce4-appmenu-plugin-enable
 fi
+# Bo tròn bốn góc cửa sổ bằng picom, nếu đang bật
+if [ -e "${XDG_STATE_HOME:-$HOME/.local/state}/giao-dien-mac/picom-bat" ]; then "$HOME/.local/bin/mac-ui-hieu-ung.sh" bat; fi
 exit 0
