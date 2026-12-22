@@ -9,12 +9,13 @@ Dùng: ./install.sh [tùy chọn]
   --khong-phim-tat   Giữ nguyên phím tắt hiện tại
   --khong-hinh-nen   Không tải bộ hình nền 4K
   --khong-doi-phien  Không đặt XFCE làm giao diện mặc định khi đăng nhập
+  --dat-lai-dock     Xếp lại dock như mặc định (bình thường, cài lại sẽ giữ các ứng dụng bạn đã ghim)
   -h, --help         Hiện hướng dẫn này
 U
 }
-GOI=1 PHIM=1 NEN=1 PHIEN=1
+GOI=1 PHIM=1 NEN=1 PHIEN=1 DAT_LAI_DOCK=0
 for a in "$@"; do case "$a" in
-  --khong-goi) GOI=0;; --khong-phim-tat) PHIM=0;; --khong-hinh-nen) NEN=0;; --khong-doi-phien) PHIEN=0;;
+  --khong-goi) GOI=0;; --khong-phim-tat) PHIM=0;; --khong-hinh-nen) NEN=0;; --khong-doi-phien) PHIEN=0;; --dat-lai-dock) DAT_LAI_DOCK=1;;
   -h|--help) usage; exit 0;;
   *) echo "Không hiểu tùy chọn: $a" >&2; usage >&2; exit 2;;
 esac; done
@@ -114,6 +115,12 @@ buoc "Chép script, icon, dock, menu"
 for f in files/bin/*; do install -m 755 "$f" "$BIN/"; done
 cp files/icons/*.svg "$DATA/icons/hicolor/scalable/apps/"
 cp files/plank/dock.theme "$DATA/plank/themes/MacOS-Glass/"
+# Quả táo màu trắng cho lúc thanh trên nằm trên nền tối: tô lại từ icon của theme
+tao="$DATA/icons/WhiteSur-light/status/24/start-here-symbolic.svg"
+if [ -e "$tao" ]; then
+  sed -E 's/#[0-9a-fA-F]{6}\b/#f5f5f5/g; s/#[0-9a-fA-F]{3}\b/#f5f5f5/g' "$tao" > "$DATA/icons/hicolor/scalable/apps/mac-menu-trang.svg"
+fi
+gtk-update-icon-cache -q -t -f "$DATA/icons/hicolor" 2>/dev/null || true
 # muc TEP TEN LENH ICON [dòng thêm]
 muc(){ printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s\nIcon=%s\nTerminal=false\n%b' "$2" "$3" "$4" "${5:-}" > "$1"; }
 A="$DATA/mac-ui/apps"

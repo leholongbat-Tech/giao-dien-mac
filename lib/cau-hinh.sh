@@ -27,8 +27,18 @@ cau_hinh_giao_dien(){
   local k; for k in home filesystem trash; do q xfce4-desktop "/desktop-icons/file-icons/show-$k" bool false; done
 }
 
+panel_dang_chay(){
+  gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+    --method org.freedesktop.DBus.NameHasOwner org.xfce.Panel 2>/dev/null | grep -q true
+}
+
 cau_hinh_thanh_tren(){
   local P=xfce4-panel i k ids=() a=()
+  # Thanh đang chạy thì cho nghỉ trước khi đặt lại; cuối install.sh sẽ mở lại
+  if panel_dang_chay; then
+    xfce4-panel -q >/dev/null 2>&1 || true
+    for i in 1 2 3 4 5 6 7 8 9 10; do panel_dang_chay || break; sleep 0.3; done
+  fi
   xfconf-query -c $P -p / -rR 2>/dev/null || true
   q $P /configver int 2
   q $P /panels/dark-mode bool false
@@ -157,24 +167,42 @@ them_dock(){
 
 cau_hinh_dock(){
   local A=/usr/share/applications U="$HOME/.local/share/applications" N=/var/lib/snapd/desktop/applications
-  local S=net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ ITEMS=""
+  local S=net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ ITEMS="" cu
   DOCK="$HOME/.config/plank/dock1/launchers"; mkdir -p "$DOCK"
-  # Plank tự ghim lại mọi mục còn sót, nên dọn mục cũ (bản gốc đã nằm trong bản sao lưu)
-  rm -f "${DOCK:?}"/*.dockitem
-  them_dock thunar $A/thunar.desktop
-  them_dock launchpad "$U/launchpad.desktop"
-  them_dock trinh-duyet $A/google-chrome.desktop $A/firefox.desktop $N/firefox_firefox.desktop $A/chromium.desktop $N/chromium_chromium.desktop $A/microsoft-edge.desktop $A/brave-browser.desktop
-  them_dock vscode $A/com.microsoft.VSCode.desktop $A/code.desktop $N/code_code.desktop
-  them_dock claude "$U/com.anthropic.Claude.desktop" $A/com.anthropic.Claude.desktop $A/claude-desktop.desktop
-  them_dock terminal $A/xfce4-terminal.desktop
-  them_dock giam-sat $N/mission-center_mission-center.desktop $A/org.gnome.SystemMonitor.desktop $A/xfce4-taskmanager.desktop
-  them_dock settings $A/xfce-settings-manager.desktop
-  printf '[PlankDockItemPreferences]\nLauncher=docklet://trash\n' > "$DOCK/trash.dockitem"; ITEMS+=", 'trash.dockitem'"
-  gsettings set $S dock-items "[$ITEMS]"
+  # Dock đang chạy sẽ ghi đè thứ tự icon bằng thứ tự nó đang giữ, nên cho nghỉ trước;
+  # cuối install.sh mở lại. Tắt trợ lý trước để nó không tự mở lại dock giữa chừng.
+  if [ "${XDG_CURRENT_DESKTOP:-}" = XFCE ] && [ -n "${DISPLAY:-}" ]; then
+    pkill -u "$USER" -f "^/usr/bin/python3 -I $B/plank-tu-chinh.py$" || true
+    pkill -u "$USER" -x plank || true
+    for cu in 1 2 3 4 5 6 7 8 9 10; do pgrep -u "$USER" -x plank >/dev/null || break; sleep 0.3; done
+  fi
   gsettings set $S theme MacOS-Glass
   gsettings set $S icon-size 52
   gsettings set $S zoom-enabled true
   gsettings set $S zoom-percent 150
   gsettings set $S hide-mode none
   gsettings set $S position bottom
+  cu=$(gsettings get $S dock-items)
+  if [ "${DAT_LAI_DOCK:-0}" = 0 ] && [ -e "$STATE/dock-da-dat" ] && [ -e "$DOCK/trash.dockitem" ]; then
+    # Cài lại: giữ các ứng dụng người dùng đã ghim, chỉ đưa thùng rác về cuối như macOS
+    case "$cu" in
+      *"'trash.dockitem']"|"@as []") ;;
+      *"'trash.dockitem'"*) gsettings set $S dock-items "$(printf %s "$cu" | sed "s/'trash.dockitem', //; s/]\$/, 'trash.dockitem']/")";;
+    esac
+    return
+  fi
+  # Plank tự ghim lại mọi mục còn sót, nên dọn mục cũ (bản gốc đã nằm trong bản sao lưu)
+  rm -f "${DOCK:?}"/*.dockitem
+  them_dock thunar $A/thunar.desktop
+  them_dock launchpad "$U/launchpad.desktop"
+  them_dock trinh-duyet $A/google-chrome.desktop $A/firefox.desktop $N/firefox_firefox.desktop $A/chromium.desktop $N/chromium_chromium.desktop $A/microsoft-edge.desktop $A/brave-browser.desktop
+  them_dock vscode $A/com.microsoft.VSCode.desktop $A/code.desktop $N/code_code.desktop
+  # Claude: ghim bản hệ thống, vì dock nhận cửa sổ đang chạy theo bản đó (ghim bản khác sẽ ra hai icon)
+  them_dock claude $A/com.anthropic.Claude.desktop "$U/com.anthropic.Claude.desktop" $A/claude-desktop.desktop
+  them_dock terminal $A/xfce4-terminal.desktop
+  them_dock giam-sat $N/mission-center_mission-center.desktop $A/org.gnome.SystemMonitor.desktop $A/xfce4-taskmanager.desktop
+  them_dock settings $A/xfce-settings-manager.desktop
+  printf '[PlankDockItemPreferences]\nLauncher=docklet://trash\n' > "$DOCK/trash.dockitem"; ITEMS+=", 'trash.dockitem'"
+  gsettings set $S dock-items "[$ITEMS]"
+  : > "$STATE/dock-da-dat"
 }

@@ -16,7 +16,7 @@ cd giao-dien-mac && ./install.sh
 
 Đừng chạy bằng `sudo`; script tự hỏi mật khẩu khi cần. Cài xong hãy **khởi động lại máy**. Nếu vào máy mà chưa thấy giao diện Mac, chọn phiên **Xfce Session** ở màn hình đăng nhập.
 
-Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần chạy lại sẽ đặt lại thanh trên, dock và phím tắt theo repo này.
+Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần chạy lại sẽ đặt lại thanh trên và phím tắt theo repo này; các ứng dụng bạn đã ghim trên dock được giữ nguyên.
 
 | Tùy chọn | Tác dụng |
 |---|---|
@@ -24,10 +24,11 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 | `--khong-hinh-nen` | Không tải bộ hình nền 4K |
 | `--khong-goi` | Không cài gói hệ thống, không cần sudo |
 | `--khong-doi-phien` | Không đặt XFCE làm giao diện mặc định |
+| `--dat-lai-dock` | Xếp lại dock như mặc định |
 
 ## Có gì
 
-- **Thanh trên:** menu quả táo, tên và menu của ứng dụng đang dùng, thông số CPU, RAM, GPU (card NVIDIA), mạng, tìm kiếm, đồng hồ.
+- **Thanh trên** trong suốt, chữ tự đổi trắng/đen theo hình nền như macOS 26: menu quả táo, tên và menu của ứng dụng đang dùng, thông số CPU, RAM, GPU (card NVIDIA), mạng, tìm kiếm, đồng hồ.
 - **Dock** tự về đúng chỗ khi đổi độ phân giải và tự mở lại nếu bị sập. Dock chỉ ghim những ứng dụng có trên máy (trình duyệt, VS Code, Claude…).
 - **Launchpad**, cửa sổ có nút đỏ vàng xanh, icon, con trỏ, font Inter.
 - **11 hình nền 4K** tự đổi mỗi 5 phút.

@@ -11,9 +11,15 @@ if [ "${1:-}" != --dong-y ]; then read -rp "Tiếp tục? [c/K] " x; [ "$x" = c 
 
 pkill -u "$USER" -f "^/usr/bin/python3 -I $BIN/(plank-tu-chinh|phim-win-menu|ten-ung-dung).py$" || true
 cat_giu="$STATE/truoc-khi-go-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$cat_giu"
-for d in xfce4 gtk-3.0 gtk-4.0 plank autostart; do
+for d in xfce4 gtk-3.0 gtk-4.0 plank; do
   if [ -e "$CONF/$d" ]; then mv "$CONF/$d" "$cat_giu/"; fi
   if [ -e "$STATE/goc/$d" ]; then cp -a "$STATE/goc/$d" "$CONF/"; fi
+done
+# Tự chạy khi đăng nhập: chỉ đụng tới 4 mục của bộ này, các mục khác của bạn giữ nguyên
+mkdir -p "$cat_giu/autostart"
+for f in plank phim-win-menu ten-ung-dung mac-ui-khoi-dong; do
+  if [ -e "$CONF/autostart/$f.desktop" ]; then mv "$CONF/autostart/$f.desktop" "$cat_giu/autostart/"; fi
+  if [ -e "$STATE/goc/autostart/$f.desktop" ]; then cp -a "$STATE/goc/autostart/$f.desktop" "$CONF/autostart/"; fi
 done
 pkill -u "$USER" -x xfconfd || true   # để nó đọc lại cấu hình vừa trả về
 S=net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/
