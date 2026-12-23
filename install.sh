@@ -11,12 +11,13 @@ Dùng: ./install.sh [tùy chọn]
   --khong-doi-phien  Không đặt XFCE làm giao diện mặc định khi đăng nhập
   --dat-lai-dock     Xếp lại dock như mặc định (bình thường, cài lại sẽ giữ các ứng dụng bạn đã ghim)
   --khong-bo-goc     Không dùng picom để bo tròn bốn góc cửa sổ (giữ hiệu ứng của xfwm4)
+  --khong-bo-go      Không cài và không chỉnh bộ gõ tiếng Việt
   -h, --help         Hiện hướng dẫn này
 U
 }
-GOI=1 PHIM=1 NEN=1 PHIEN=1 DAT_LAI_DOCK=0 BO_GOC=1
+GOI=1 PHIM=1 NEN=1 PHIEN=1 DAT_LAI_DOCK=0 BO_GOC=1 BO_GO=1
 for a in "$@"; do case "$a" in
-  --khong-goi) GOI=0;; --khong-phim-tat) PHIM=0;; --khong-hinh-nen) NEN=0;; --khong-doi-phien) PHIEN=0;; --dat-lai-dock) DAT_LAI_DOCK=1;; --khong-bo-goc) BO_GOC=0;;
+  --khong-goi) GOI=0;; --khong-phim-tat) PHIM=0;; --khong-hinh-nen) NEN=0;; --khong-doi-phien) PHIEN=0;; --dat-lai-dock) DAT_LAI_DOCK=1;; --khong-bo-goc) BO_GOC=0;; --khong-bo-go) BO_GO=0;;
   -h|--help) usage; exit 0;;
   *) echo "Không hiểu tùy chọn: $a" >&2; usage >&2; exit 2;;
 esac; done
@@ -45,6 +46,8 @@ WALL_REV=5c1d7ca20b8de0a7efe443792c19e49277262e02
 
 DATA="$HOME/.local/share" CONF="$HOME/.config" BIN="$HOME/.local/bin"
 STATE="$HOME/.local/state/giao-dien-mac" CACHE="$HOME/.cache/giao-dien-mac"
+# shellcheck source=lib/bo-go.sh
+. lib/bo-go.sh
 
 if [ $GOI = 1 ]; then
   buoc "Cài các gói cần thiết (cần mật khẩu sudo)"
@@ -61,6 +64,7 @@ if [ $GOI = 1 ]; then
   if command -v snap >/dev/null && ! snap list mission-center >/dev/null 2>&1; then
     sudo snap install mission-center || canh_bao "không cài được Mission Center, bỏ qua."
   fi
+  if [ $BO_GO = 1 ]; then buoc "Cài bộ gõ tiếng Việt (ibus-bamboo)"; bo_go_cai_goi; fi
 fi
 for c in xfconf-query xfce4-panel plank gsettings gresource git curl xz python3; do
   command -v $c >/dev/null || loi "thiếu lệnh $c. Hãy chạy lại không kèm --khong-goi."
@@ -181,10 +185,16 @@ cau_hinh_giao_dien
 cau_hinh_thanh_tren
 [ $PHIM = 0 ] || cau_hinh_phim_tat
 cau_hinh_dock
+if [ $BO_GO = 1 ] && bo_go_co_san; then
+  buoc "Chỉnh bộ gõ tiếng Việt cho giống UniKey"
+  bo_go_cau_hinh
+fi
 
 if [ "${XDG_CURRENT_DESKTOP:-}" = XFCE ] && [ -n "${DISPLAY:-}" ]; then
   buoc "Nạp lại thanh trên và dock"
-  xfce4-panel -r >/dev/null 2>&1 || true
+  # Chỉ nạp lại khi thanh đang chạy: nếu không, xfce4-panel -r mở hộp thoại hỏi và bộ cài đứng chờ mãi.
+  # Thanh đã tắt thì hien-lai-dock.sh mở lại.
+  if panel_dang_chay; then xfce4-panel -r >/dev/null 2>&1 || true; fi
   "$BIN/hien-lai-dock.sh"
   if [ -e "$STATE/picom-bat" ]; then "$BIN/mac-ui-hieu-ung.sh" bat
   elif pgrep -u "$USER" -f "^picom --config $CONF/picom/giao-dien-mac.conf$" >/dev/null; then "$BIN/mac-ui-hieu-ung.sh" tat; fi

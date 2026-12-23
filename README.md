@@ -1,6 +1,6 @@
 # Giao diện Mac cho Ubuntu
 
-Biến một máy Ubuntu thành giao diện kiểu macOS (bản sáng) bằng một lệnh, kèm phím tắt kiểu Windows.
+Biến một máy Ubuntu thành giao diện kiểu macOS (bản sáng) bằng một lệnh, kèm phím tắt kiểu Windows và bộ gõ tiếng Việt kiểu UniKey.
 
 ![Màn hình chính](docs/man-hinh.jpg)
 
@@ -26,6 +26,7 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 | `--khong-doi-phien` | Không đặt XFCE làm giao diện mặc định |
 | `--dat-lai-dock` | Xếp lại dock như mặc định |
 | `--khong-bo-goc` | Không dùng picom để bo tròn bốn góc cửa sổ |
+| `--khong-bo-go` | Không cài và không chỉnh bộ gõ tiếng Việt |
 
 ## Có gì
 
@@ -34,6 +35,7 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 - **Launchpad**, cửa sổ có nút đỏ vàng xanh và bo tròn cả bốn góc (nhờ picom), icon, con trỏ, font Inter.
 - **11 hình nền 4K** tự đổi mỗi 5 phút.
 - **Mission Center:** giám sát máy, giống Task Manager.
+- **Bộ gõ tiếng Việt** ibus-bamboo, chỉnh giống UniKey.
 
 ![Launchpad](docs/launchpad.jpg)
 
@@ -51,6 +53,18 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 | `Win+Shift+S` | Chụp theo vùng vào clipboard |
 | `Ctrl+Shift+Esc` | Mission Center |
 
+## Gõ tiếng Việt
+
+| Phím | Tác dụng |
+|---|---|
+| `Ctrl+Shift` (nhấn rồi thả) | Chuyển Việt / Anh; icon **V** hoặc **EN** ở góc phải thanh trên |
+| `w` `[` `]` | Ra ư, ơ, ư như Telex của UniKey; cần gõ dấu ngoặc vuông thì chuyển sang EN |
+| `Ctrl+Shift+~` | Bảng chọn chế độ gõ của Bamboo, dùng khi một ứng dụng gõ bị lỗi |
+
+- **Gõ VNI:** bấm icon **V**, chọn **Kiểu gõ → VNI**. Nếu máy đã dùng Bamboo với VNI từ trước thì bộ cài giữ nguyên.
+- **Vào máy bằng Remote Desktop:** chuyển UniKey trên máy bạn đang ngồi sang tiếng Anh, nếu không chữ dễ bị lặp hoặc sai dấu.
+- `ibus-bamboo` không có trong kho Ubuntu nên bộ cài thêm PPA `ppa:bamboo-engine/ibus-bamboo` của tác giả bộ gõ. Không muốn thì dùng `--khong-bo-go`.
+
 ## Còn khác Mac thật
 
 - **Chrome:** muốn có nút đỏ vàng xanh, mở **Settings → Appearance → Theme** rồi chọn **Use GTK**. Việc này thay màu giao diện Chrome bạn đang chọn bằng màu của hệ thống.
@@ -61,7 +75,7 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 
 ## Khi có sự cố
 
-- **Mất dock hoặc thanh trên:** `Win+S`, gõ `dock`, chọn **Hiện lại dock**.
+- **Mất dock hoặc thanh trên:** `Win+S`, gõ `dock`, chọn **Hiện lại dock**. Mất icon **V/EN** cũng làm như vậy.
 - **Màn hình giật hoặc hình vẽ lỗi** (máy yếu hoặc Remote Desktop), bỏ picom và quay về hiệu ứng của XFCE:
 
   ```bash
@@ -90,4 +104,4 @@ Làm và thử trên Ubuntu 26.04 với XFCE 4.20. Bản Ubuntu/Debian khác có
 
 ## Nguồn
 
-Tải từ GitHub lúc cài, theo phiên bản cố định, đều của [vinceliuice](https://github.com/vinceliuice): WhiteSur-gtk-theme và WhiteSur-wallpapers (MIT), WhiteSur-icon-theme và WhiteSur-cursors (GPL-3.0). `files/plank/dock.theme` sửa từ WhiteSur-gtk-theme (MIT, © vinceliuice). Không liên kết với Apple.
+Tải từ GitHub lúc cài, theo phiên bản cố định, đều của [vinceliuice](https://github.com/vinceliuice): WhiteSur-gtk-theme và WhiteSur-wallpapers (MIT), WhiteSur-icon-theme và WhiteSur-cursors (GPL-3.0). Bộ gõ: [ibus-bamboo](https://github.com/BambooEngine/ibus-bamboo) (GPL-3.0), cài từ PPA của tác giả. `files/plank/dock.theme` sửa từ WhiteSur-gtk-theme (MIT, © vinceliuice). Không liên kết với Apple.

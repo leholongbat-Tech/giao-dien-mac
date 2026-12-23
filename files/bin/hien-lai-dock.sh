@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mở lại dock, thanh trên, màn hình nền và các script giao diện nếu chúng bị tắt.
+# Mở lại dock, thanh trên, màn hình nền, icon bộ gõ V/EN và các script giao diện nếu chúng bị tắt.
 B="$HOME/.local/bin"
 # KillMode=process: tắt dock thì chỉ tắt dock, không kéo theo ứng dụng đã mở từ dock
 run(){
@@ -14,4 +14,10 @@ pgrep -u "$USER" -x xfdesktop >/dev/null || run xfdesktop
 for s in phim-win-menu ten-ung-dung; do
   pgrep -u "$USER" -f "^/usr/bin/python3 -I $B/$s.py$" >/dev/null || run "$B/$s.py"
 done
+# Bộ gõ: phím Ctrl+Shift và icon V/EN (ibus không tự mở lại icon khi nó bị sập)
+if [ -e "$HOME/.config/autostart/go-viet-anh.desktop" ]; then
+  pgrep -u "$USER" -f "^/usr/bin/python3 -I $B/go-viet-anh.py$" >/dev/null || run "$B/go-viet-anh.py"
+fi
+U=/usr/libexec/ibus-ui-gtk3
+if [ -x $U ] && pgrep -u "$USER" -x ibus-daemon >/dev/null && ! pgrep -u "$USER" -f "^$U" >/dev/null; then run $U; fi
 exit 0
