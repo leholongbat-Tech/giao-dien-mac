@@ -16,7 +16,10 @@ from gi.repository import Gdk, GdkX11, Gio, Gtk, Wnck
 DOCK = ("net.launchpad.plank.dock.settings", "/net/launchpad/plank/docks/dock1/")
 
 
-MONITORS = ["/var/lib/snapd/desktop/applications/mission-center_mission-center.desktop",
+# Bản của người dùng đứng trước: bộ cài tạo nó để Mission Center vẽ bằng CPU và để dock nhận đúng cửa sổ
+# (phím tắt, menu và dock phải cùng mở một tệp, nếu không dock hiện hai icon).
+MONITORS = [os.path.expanduser("~/.local/share/applications/mission-center_mission-center.desktop"),
+            "/var/lib/snapd/desktop/applications/mission-center_mission-center.desktop",
             "/var/lib/flatpak/exports/share/applications/io.missioncenter.MissionCenter.desktop",
             "/usr/share/applications/org.gnome.SystemMonitor.desktop",
             "/usr/share/applications/gnome-system-monitor.desktop",

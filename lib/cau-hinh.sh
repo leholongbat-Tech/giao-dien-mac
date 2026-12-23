@@ -43,13 +43,23 @@ cau_hinh_giao_dien(){
 # Mission Center (GTK4) mặc định vẽ bằng card đồ họa. Khi card đang bận, ví dụ chạy mô hình AI, kênh vẽ có thể hỏng
 # và nó ghi lỗi vào log hàng trăm dòng mỗi giây. Tạo bản .desktop của người dùng (cùng tên nên menu, Launchpad và
 # ô tìm kiếm tự dùng bản này) để nó vẽ bằng CPU; phím tắt và thanh trên đi qua phim-windows.py, cũng vẽ bằng CPU.
-# Icon trên dock vẫn mở bản của snap. Bản người dùng tự tạo, không có dấu của bộ này, thì để nguyên.
+# Dock nhận cửa sổ đang chạy theo bản của snap, trừ khi chương trình mang BAMF_DESKTOP_FILE_HINT: đặt biến đó trỏ về
+# bản mới, rồi dock ghim bản mới (xem giam_sat_ghim), để bấm icon trên dock cũng vẽ bằng CPU mà không ra hai icon.
+# Bản người dùng tự tạo, không có dấu của bộ này, thì để nguyên.
+GIAM_SAT_SNAP=/var/lib/snapd/desktop/applications/mission-center_mission-center.desktop
+GIAM_SAT_MOI="$HOME/.local/share/applications/mission-center_mission-center.desktop"
 cau_hinh_giam_sat(){
-  local goc=/var/lib/snapd/desktop/applications/mission-center_mission-center.desktop
-  local moi="$HOME/.local/share/applications/mission-center_mission-center.desktop"
-  [ -e "$goc" ] || return 0
-  if [ -e "$moi" ] && ! grep -q '^X-Giao-Dien-Mac=true' "$moi"; then return 0; fi
-  sed -E 's|^Exec=(env )?|Exec=env GSK_RENDERER=cairo |; /^\[Desktop Entry\]/a X-Giao-Dien-Mac=true' "$goc" > "$moi"
+  local dau="BAMF_DESKTOP_FILE_HINT=$GIAM_SAT_MOI "
+  [ -e "$GIAM_SAT_SNAP" ] || return 0
+  if [ -e "$GIAM_SAT_MOI" ] && ! grep -q '^X-Giao-Dien-Mac=true' "$GIAM_SAT_MOI"; then return 0; fi
+  # Thư mục nhà có ký tự lạ (dấu cách…) thì không viết được vào dòng Exec một cách an toàn: bỏ dấu, dock ghim bản của snap
+  case "$GIAM_SAT_MOI" in *[!A-Za-z0-9_./@+-]*) dau="";; esac
+  sed -E "s|^Exec=(env )?|Exec=env ${dau}GSK_RENDERER=cairo |; /^\\[Desktop Entry\\]/a X-Giao-Dien-Mac=true" "$GIAM_SAT_SNAP" > "$GIAM_SAT_MOI"
+}
+# Tệp Mission Center mà dock nên ghim: bản mới nếu nó là của bộ này và có dấu nhận diện, không thì bản của snap
+giam_sat_ghim(){
+  if grep -qs '^X-Giao-Dien-Mac=true' "$GIAM_SAT_MOI" && grep -qs '^Exec=env BAMF_DESKTOP_FILE_HINT=' "$GIAM_SAT_MOI"; then
+    echo "$GIAM_SAT_MOI"; else echo "$GIAM_SAT_SNAP"; fi
 }
 
 panel_dang_chay(){
@@ -209,6 +219,15 @@ cau_hinh_dock(){
   gsettings set $S hide-mode none
   gsettings set $S position bottom
   cu=$(gsettings get $S dock-items)
+  # Mission Center đã ghim theo bản của snap (bản cài trước): chuyển sang bản mới, giữ nguyên vị trí trên dock
+  local ghim f; ghim=$(giam_sat_ghim)
+  if [ "$ghim" != "$GIAM_SAT_SNAP" ]; then
+    for f in "$DOCK"/*.dockitem; do
+      if grep -qsxF "Launcher=file://$GIAM_SAT_SNAP" "$f"; then
+        printf '[PlankDockItemPreferences]\nLauncher=file://%s\n' "$ghim" > "$f"
+      fi
+    done
+  fi
   if [ "${DAT_LAI_DOCK:-0}" = 0 ] && [ -e "$STATE/dock-da-dat" ] && [ -e "$DOCK/trash.dockitem" ]; then
     # Cài lại: giữ các ứng dụng người dùng đã ghim, chỉ đưa thùng rác về cuối như macOS
     case "$cu" in
@@ -226,8 +245,7 @@ cau_hinh_dock(){
   # Claude: ghim bản hệ thống, vì dock nhận cửa sổ đang chạy theo bản đó (ghim bản khác sẽ ra hai icon)
   them_dock claude $A/com.anthropic.Claude.desktop "$U/com.anthropic.Claude.desktop" $A/claude-desktop.desktop
   them_dock terminal $A/xfce4-terminal.desktop
-  # Mission Center: ghim bản của snap, vì dock nhận cửa sổ đang chạy theo bản đó (ghim bản khác sẽ ra hai icon)
-  them_dock giam-sat $N/mission-center_mission-center.desktop $A/org.gnome.SystemMonitor.desktop $A/xfce4-taskmanager.desktop
+  them_dock giam-sat "$ghim" $A/org.gnome.SystemMonitor.desktop $A/xfce4-taskmanager.desktop
   them_dock settings $A/xfce-settings-manager.desktop
   printf '[PlankDockItemPreferences]\nLauncher=docklet://trash\n' > "$DOCK/trash.dockitem"; ITEMS+=", 'trash.dockitem'"
   gsettings set $S dock-items "[$ITEMS]"
