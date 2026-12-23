@@ -31,6 +31,25 @@ cau_hinh_giao_dien(){
   q thunar /last-menubar-visible bool true
   q thunar /last-location-bar string ThunarLocationButtons
   local k; for k in home filesystem trash; do q xfce4-desktop "/desktop-icons/file-icons/show-$k" bool false; done
+  # Đang cài trong phiên Remote Desktop (xrdp): tắt chuyển động. Chrome đọc cài đặt này lúc mở và bỏ cuộn mượt,
+  # nên mỗi nấc lăn chuột chỉ vẽ lại 1 lần thay vì khoảng 10 (đo với Chrome: phần màn hình phải vẽ lại giảm khoảng 8 lần).
+  # Chỉ đặt ở lần cài đầu, các lần sau giữ lựa chọn của người dùng.
+  if [ -n "${XRDP_SESSION:-}" ] && [ ! -e "$STATE/chuyen-dong-da-dat" ]; then
+    q xsettings /Gtk/EnableAnimations bool false
+    : > "$STATE/chuyen-dong-da-dat"
+  fi
+}
+
+# Mission Center (GTK4) mặc định vẽ bằng card đồ họa. Khi card đang bận, ví dụ chạy mô hình AI, kênh vẽ có thể hỏng
+# và nó ghi lỗi vào log hàng trăm dòng mỗi giây. Tạo bản .desktop của người dùng (cùng tên nên menu, Launchpad và
+# ô tìm kiếm tự dùng bản này) để nó vẽ bằng CPU; phím tắt và thanh trên đi qua phim-windows.py, cũng vẽ bằng CPU.
+# Icon trên dock vẫn mở bản của snap. Bản người dùng tự tạo, không có dấu của bộ này, thì để nguyên.
+cau_hinh_giam_sat(){
+  local goc=/var/lib/snapd/desktop/applications/mission-center_mission-center.desktop
+  local moi="$HOME/.local/share/applications/mission-center_mission-center.desktop"
+  [ -e "$goc" ] || return 0
+  if [ -e "$moi" ] && ! grep -q '^X-Giao-Dien-Mac=true' "$moi"; then return 0; fi
+  sed -E 's|^Exec=(env )?|Exec=env GSK_RENDERER=cairo |; /^\[Desktop Entry\]/a X-Giao-Dien-Mac=true' "$goc" > "$moi"
 }
 
 panel_dang_chay(){
@@ -207,6 +226,7 @@ cau_hinh_dock(){
   # Claude: ghim bản hệ thống, vì dock nhận cửa sổ đang chạy theo bản đó (ghim bản khác sẽ ra hai icon)
   them_dock claude $A/com.anthropic.Claude.desktop "$U/com.anthropic.Claude.desktop" $A/claude-desktop.desktop
   them_dock terminal $A/xfce4-terminal.desktop
+  # Mission Center: ghim bản của snap, vì dock nhận cửa sổ đang chạy theo bản đó (ghim bản khác sẽ ra hai icon)
   them_dock giam-sat $N/mission-center_mission-center.desktop $A/org.gnome.SystemMonitor.desktop $A/xfce4-taskmanager.desktop
   them_dock settings $A/xfce-settings-manager.desktop
   printf '[PlankDockItemPreferences]\nLauncher=docklet://trash\n' > "$DOCK/trash.dockitem"; ITEMS+=", 'trash.dockitem'"

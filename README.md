@@ -34,7 +34,7 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 - **Dock** tự về đúng chỗ khi đổi độ phân giải và tự mở lại nếu bị sập. Dock chỉ ghim những ứng dụng có trên máy (trình duyệt, VS Code, Claude…).
 - **Launchpad**, cửa sổ có nút đỏ vàng xanh và bo tròn cả bốn góc (nhờ picom), icon, con trỏ, font Inter.
 - **11 hình nền 4K** tự đổi mỗi 5 phút.
-- **Mission Center:** giám sát máy, giống Task Manager.
+- **Mission Center:** giám sát máy, giống Task Manager. Mở bằng `Ctrl+Shift+Esc`, bằng menu, Launchpad hoặc bấm vào thông số trên thanh trên thì nó vẽ bằng CPU thay vì card đồ họa (xem [Dùng qua Remote Desktop](#dùng-qua-remote-desktop)).
 - **Bộ gõ tiếng Việt** ibus-bamboo, chỉnh giống UniKey.
 
 ![Launchpad](docs/launchpad.jpg)
@@ -72,6 +72,17 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 - **Claude:** tự vẽ khung cửa sổ, không đổi được nút.
 - **Dock không làm mờ nền phía sau:** picom làm mờ cả dải ngang màn hình chứ không riêng phần dock, nên không bật.
 - **Chrome và Claude** tự vẽ khung nên góc dưới của chúng vẫn vuông.
+
+## Dùng qua Remote Desktop
+
+- **Tắt chuyển động:** khi cài trong một phiên Remote Desktop (xrdp), bộ cài tắt chuyển động của giao diện. Chrome đọc cài đặt này lúc mở và bỏ cuộn mượt, nên mỗi nấc lăn chuột chỉ vẽ lại 1 lần thay vì khoảng 10. Bộ cài chỉ đặt ở lần cài đầu; muốn bật lại thì chạy lệnh dưới rồi mở lại ứng dụng:
+
+  ```bash
+  xfconf-query -c xsettings -p /Gtk/EnableAnimations -s true
+  ```
+
+- **Mission Center vẽ bằng CPU:** bình thường nó vẽ bằng card đồ họa. Trên máy thử, khi card đang bận chạy mô hình AI, kênh vẽ bị hỏng và nó ghi lỗi vào log khoảng 500 dòng mỗi giây. Riêng icon Mission Center trên dock vẫn mở kiểu thường, vì dock nhận ứng dụng theo tệp của snap.
+- **Hiệu ứng vẫn bật:** trên máy thử, bo góc, bóng đổ và dock phóng to chỉ tốn vài phần trăm một lõi CPU qua Remote Desktop. Nếu mạng chậm, thu nhỏ cửa sổ Remote Desktop sẽ đỡ hơn tắt hiệu ứng.
 
 ## Khi có sự cố
 

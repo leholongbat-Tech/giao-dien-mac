@@ -117,7 +117,7 @@ if [ $NEN = 1 ]; then
 fi
 
 buoc "Chép script, icon, dock, menu"
-for f in files/bin/*; do install -m 755 "$f" "$BIN/"; done
+for f in files/bin/*; do if [ -f "$f" ]; then install -m 755 "$f" "$BIN/"; fi; done   # bỏ qua thư mục lạ như __pycache__
 cp files/icons/*.svg "$DATA/icons/hicolor/scalable/apps/"
 cp files/plank/dock.theme "$DATA/plank/themes/MacOS-Glass/"
 # Hai bộ màu của thanh trên (chữ sáng / chữ tối), GTK tìm trong ~/.themes
@@ -184,6 +184,7 @@ buoc "Đặt cấu hình XFCE"
 cau_hinh_giao_dien
 cau_hinh_thanh_tren
 [ $PHIM = 0 ] || cau_hinh_phim_tat
+cau_hinh_giam_sat
 cau_hinh_dock
 if [ $BO_GO = 1 ] && bo_go_co_san; then
   buoc "Chỉnh bộ gõ tiếng Việt cho giống UniKey"

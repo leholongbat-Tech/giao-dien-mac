@@ -7,7 +7,7 @@
   phim-windows.py monitor    bấm vào thông số trên thanh trên: mở / ẩn Mission Center
   phim-windows.py clipboard  Win+V: lịch sử clipboard (hỏi trước khi bật lần đầu)
 """
-import os, re, subprocess, sys
+import os, re, shlex, subprocess, sys
 import gi
 gi.require_version("Gdk", "3.0"); gi.require_version("GdkX11", "3.0")
 gi.require_version("Gtk", "3.0"); gi.require_version("Wnck", "3.0")
@@ -49,9 +49,22 @@ def dock_app(scr, n):
     open_app(scr, uri)
 
 
+def exe_name(info):
+    """Tên chương trình trong dòng Exec, bỏ qua tiền tố kiểu "env BIEN=giatri"."""
+    try:
+        parts = shlex.split(info.get_commandline() or "")
+    except ValueError:
+        parts = []
+    if parts and os.path.basename(parts[0]) == "env":
+        parts.pop(0)
+        while parts and re.match(r"-|[A-Za-z_][A-Za-z0-9_]*=", parts[0]):
+            parts.pop(0)
+    return os.path.basename(parts[0]) if parts else ""
+
+
 def open_app(scr, uri):
     info = Gio.DesktopAppInfo.new_from_filename(Gio.File.new_for_uri(uri).get_path())
-    names = {norm(info.get_startup_wm_class()), norm(os.path.basename(info.get_executable() or "")),
+    names = {norm(info.get_startup_wm_class()), norm(exe_name(info)),
              norm(os.path.basename(uri).removesuffix(".desktop"))} - {""}
     allw = [w for w in scr.get_windows() if not w.is_skip_tasklist()]
     wins = sorted((w for w in allw if {norm(w.get_class_group_name()),
@@ -98,6 +111,9 @@ def main():
     elif cmd == "monitor":
         path = next((p for p in MONITORS if os.path.exists(p)), None)
         if path:
+            # Mission Center (GTK4) mặc định vẽ bằng card đồ họa. Khi card đang bận chạy mô hình AI, kênh vẽ có thể
+            # hỏng và ứng dụng ghi lỗi vào log hàng trăm dòng mỗi giây. Vẽ bằng CPU là đủ, nhất là qua Remote Desktop.
+            os.environ.setdefault("GSK_RENDERER", "cairo")
             open_app(scr, "file://" + path)
     elif cmd == "down":
         w = scr.get_active_window()
