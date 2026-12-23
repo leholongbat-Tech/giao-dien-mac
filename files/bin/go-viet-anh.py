@@ -14,6 +14,8 @@ VIET, ANH = "Bamboo", "xkb:us::eng"
 def switch():
     now = subprocess.run(["ibus", "engine"], capture_output=True, text=True).stdout.strip()
     subprocess.run(["ibus", "engine", ANH if now == VIET else VIET])
+    # cập nhật ngay nút V/EN trên thanh trên (nếu có)
+    subprocess.run(["xfce4-panel", "--plugin-event=genmon-27:refresh:bool:true"], capture_output=True)
 
 
 if "--doi" in sys.argv:

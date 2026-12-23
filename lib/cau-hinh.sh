@@ -116,6 +116,17 @@ cau_hinh_thanh_tren(){
     if [ $k != app ] && { [ $k != gpu ] || command -v nvidia-smi >/dev/null; }; then ids+=($i); fi
     i=$((i+1))
   done
+  # nút lớn VI / EN, để chạm khi dùng bàn phím ảo (iPad) không bấm được Ctrl+Shift
+  if bo_go_co_san && { [ "$BO_GO" = 1 ] || [ -e "$HOME/.config/autostart/go-viet-anh.desktop" ]; }; then
+    q $P /plugins/plugin-27 string genmon
+    q $P /plugins/plugin-27/command string "$B/chi-so.py go"
+    q $P /plugins/plugin-27/use-label bool false
+    q $P /plugins/plugin-27/text string ""
+    q $P /plugins/plugin-27/update-period int 2000
+    q $P /plugins/plugin-27/enable-single-row bool true
+    q $P /plugins/plugin-27/font string "Inter Medium 9"
+    ids+=(27)
+  fi
   q $P /plugins/plugin-6 string systray
   q $P /plugins/plugin-6/square-icons bool true
   q $P /plugins/plugin-7 string separator

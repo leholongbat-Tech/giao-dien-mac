@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -IS
-"""Thông số nhỏ cho thanh trên (tiện ích Generic Monitor của XFCE): chi-so.py cpu|ram|gpu|net"""
+"""Thông số nhỏ cho thanh trên (tiện ích Generic Monitor của XFCE): chi-so.py cpu|ram|gpu|net|app|go"""
 import glob, os, subprocess, sys, time
 
 kind = sys.argv[1]
@@ -10,6 +10,16 @@ if kind == "app":  # tên ứng dụng đang dùng, do ten-ung-dung.py ghi
     except OSError:
         name = "Finder"
     print(f"<txt><b>{escape(name)}</b></txt><txtclick>xfdesktop --windowlist</txtclick><tool>Danh sách cửa sổ</tool>")
+    sys.exit()
+if kind == "go":  # nút chuyển gõ Việt / Anh, chạm được từ bàn phím ảo iPad
+    try:
+        viet = subprocess.run(["ibus", "engine"], capture_output=True, text=True, timeout=2).stdout.strip() == "Bamboo"
+    except (OSError, subprocess.TimeoutExpired):
+        viet = False
+    name, color, tip = ("VI", "#d70015", "Đang gõ tiếng Việt") if viet else ("EN", "#0067c0", "Đang gõ tiếng Anh")
+    click = os.path.expanduser("~/.local/bin/go-viet-anh.py --doi")
+    print(f'<txt><span background="{color}" foreground="#ffffff" weight="bold" size="13pt">  {name}  </span></txt>'
+          f"<txtclick>{click}</txtclick><tool>{tip}. Bấm để chuyển</tool>")
     sys.exit()
 STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "chi-so-" + kind)
 CLICK = os.path.expanduser("~/.local/bin/phim-windows.py monitor")

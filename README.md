@@ -57,7 +57,7 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
 
 | Phím | Tác dụng |
 |---|---|
-| `Ctrl+Shift` (nhấn rồi thả) | Chuyển Việt / Anh; icon **V** hoặc **EN** ở góc phải thanh trên |
+| `Ctrl+Shift` (nhấn rồi thả) | Chuyển Việt / Anh; hoặc bấm nút **VI** / **EN** trên thanh trên |
 | `w` `[` `]` | Ra ư, ơ, ư như Telex của UniKey; cần gõ dấu ngoặc vuông thì chuyển sang EN |
 | `Ctrl+Shift+~` | Bảng chọn chế độ gõ của Bamboo, dùng khi một ứng dụng gõ bị lỗi |
 
@@ -82,6 +82,7 @@ Cập nhật máy đã cài: `git pull` rồi chạy lại `./install.sh`. Lần
   ```
 
 - **Mission Center vẽ bằng CPU:** bình thường nó vẽ bằng card đồ họa. Trên máy thử, khi card đang bận chạy mô hình AI, kênh vẽ bị hỏng và nó ghi lỗi vào log khoảng 500 dòng mỗi giây. Bộ cài tạo một tệp mở riêng ở `~/.local/share/applications` và cho dock ghim tệp đó. Sau khi cập nhật từ bản cũ, nếu Mission Center đang mở thì đóng rồi mở lại một lần, nếu không dock hiện hai icon. Mở bằng lệnh `mission-center` trong Terminal thì vẫn vẽ bằng card đồ họa và hiện thành icon riêng.
+- **Gõ tiếng Việt từ iPad:** để bàn phím ảo của iPad ở **English (US)**, chạm nút **VI** / **EN** trên thanh trên để chuyển, rồi gõ Telex. Chữ bị tự sửa thì tắt **Auto-Correction** và **Predictive Text** trong cài đặt bàn phím của iPad.
 - **Hiệu ứng vẫn bật:** trên máy thử, bo góc, bóng đổ và dock phóng to chỉ tốn vài phần trăm một lõi CPU qua Remote Desktop. Nếu mạng chậm, thu nhỏ cửa sổ Remote Desktop sẽ đỡ hơn tắt hiệu ứng.
 
 ## Khi có sự cố
